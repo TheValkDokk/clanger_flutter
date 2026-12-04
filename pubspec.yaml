@@ -1,0 +1,26 @@
+name: clanger
+description: >-
+  Bug reports from a tester's phone: annotated screenshot, taps, route, console
+  and HTTP calls in one encrypted link.
+version: 0.1.0
+publish_to: none
+topics:
+  - bug-report
+  - qa
+  - debugging
+  - feedback
+
+environment:
+  sdk: ^3.9.0
+  flutter: ">=3.27.0"
+
+dependencies:
+  cryptography: ^2.9.0
+  flutter:
+    sdk: flutter
+  sensors_plus: ^7.1.1
+
+dev_dependencies:
+  flutter_lints: ^5.0.0
+  flutter_test:
+    sdk: flutter
