@@ -1,0 +1,16 @@
+name: clanger_example
+description: A minimal Flutter app that sends a Clanger report.
+publish_to: none
+
+environment:
+  sdk: ^3.9.0
+  flutter: ">=3.27.0"
+
+dependencies:
+  clanger:
+    path: ../
+  flutter:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true

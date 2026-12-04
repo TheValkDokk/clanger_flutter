@@ -9,7 +9,7 @@ void main() {
     appKey: 'clg_…',            // from the dashboard, shown once
     endpoint: 'https://your-host',
     enabled: const bool.fromEnvironment('CLANGER_ENABLED'),
-    appName: 'Ayni',
+    appName: 'My App',
     appVersion: '2.4.1',
     app: () => runApp(const ClangerScope(child: MyApp())),
   );
@@ -18,6 +18,13 @@ void main() {
 
 Build test builds with `--dart-define=CLANGER_ENABLED=true`. There is no button,
 no recording and no upload without it.
+
+## Platforms
+
+Android, iOS, macOS, Linux and Windows. **Not Flutter Web** — the recorder and
+the upload go through `dart:io`'s `HttpClient` and `HttpOverrides`, which Flutter
+web does not ship. Importing this package into a web build fails to compile
+rather than silently doing nothing.
 
 ## API
 

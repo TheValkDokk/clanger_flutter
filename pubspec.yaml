@@ -3,7 +3,7 @@ description: >-
   Bug reports from a tester's phone: annotated screenshot, taps, route, console
   and HTTP calls in one encrypted link.
 version: 0.1.0
-publish_to: none
+homepage: https://clanger.appdex.co
 topics:
   - bug-report
   - qa

@@ -1,0 +1,13 @@
+# Dart / Flutter
+.dart_tool/
+build/
+pubspec.lock
+
+# Editors and OS
+.idea/
+*.iml
+.DS_Store
+
+# Artifacts pub should never upload
+*.tgz
+pubspec.lock

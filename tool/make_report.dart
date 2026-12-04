@@ -7,7 +7,6 @@
 
 import 'dart:convert';
 import 'dart:io';
-import 'dart:typed_data';
 
 import 'package:clanger/src/envelope.dart';
 import 'package:clanger/src/escrow.dart';
