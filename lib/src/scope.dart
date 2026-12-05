@@ -409,7 +409,6 @@ class Clanger {
     String commit = '',
     VoidCallback? app,
   }) {
-    WidgetsFlutterBinding.ensureInitialized();
     final config = ClangerConfig(
       appKey: appKey,
       endpoint: endpoint,
@@ -444,8 +443,15 @@ class Clanger {
     }
 
     if (app == null) return;
+    // The binding has to be created inside the zone that runs the app, not
+    // before it. Calling ensureInitialized in the root zone and then running
+    // app() in a child zone trips Flutter's zone mismatch assertion, which
+    // fires on every dev launch.
     runZonedGuarded(
-      app,
+      () {
+        WidgetsFlutterBinding.ensureInitialized();
+        app();
+      },
       (error, stack) => runtime.recordError(error, stack),
       zoneSpecification: ZoneSpecification(
         print: (self, parent, zone, line) {

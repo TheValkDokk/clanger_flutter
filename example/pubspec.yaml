@@ -2,6 +2,9 @@ name: clanger_example
 description: A minimal Flutter app that sends a Clanger report.
 publish_to: none
 
+# Without this Flutter warns "Missing build name/build number" on every launch.
+version: 1.0.0+1
+
 environment:
   sdk: ^3.9.0
   flutter: ">=3.27.0"
