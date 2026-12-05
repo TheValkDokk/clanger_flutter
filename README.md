@@ -41,7 +41,7 @@ rather than silently doing nothing.
 - `Clanger.run(appKey:, child:, enabled:, showButton:, shake:)` — installs the
   hooks, wraps `child` in the reporter and runs it. `enabled` defaults to "the
   key is non-empty"; `showButton: false` / `shake: false` remove the two ways a
-  tester opens the reporter. `endpoint` exists only for self-hosting.
+  tester opens the reporter. `endpoint` overrides the service URL.
 - `Clanger.sendWithNote(note)` — seal and send whatever is recorded right now,
   without opening the reporter. For your own "send feedback" button.
 - `Clanger.setContext(key, value)` / `Clanger.clearSession()` — per-report
@@ -67,7 +67,7 @@ screenshot.
 AES-256-GCM with a fresh 32-byte key per report. Only ciphertext is uploaded;
 the key travels in the link's `#k=` fragment, which browsers never send to a
 server. `SQK1 | version | flags | nonce | ciphertext+tag`, with the first six
-bytes as AAD. The viewer in `../viewer` opens it with WebCrypto.
+bytes as AAD. The viewer opens it in the browser with WebCrypto.
 
 Before uploading, the SDK asks the server for its escrow public key and wraps a
 copy of the report key with it (X25519 → HKDF-SHA256 → AES-GCM). Every plan
