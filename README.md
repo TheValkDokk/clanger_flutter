@@ -3,6 +3,11 @@
 Bug reports from a tester's phone: an annotated screenshot, the taps before it,
 the screen, the console and the HTTP calls — sealed into one encrypted link.
 
+```yaml
+dependencies:
+  clanger: ^0.1.0
+```
+
 ```dart
 void main() {
   Clanger.run(
