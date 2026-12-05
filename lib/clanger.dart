@@ -5,14 +5,15 @@
 /// ```dart
 /// void main() {
 ///   Clanger.run(
-///     appKey: 'clg_demo',
-///     enabled: const bool.fromEnvironment('CLANGER_ENABLED'),
-///     app: () => runApp(const ClangerScope(child: MyApp())),
+///     appKey: const String.fromEnvironment('CLANGER_APP_KEY'),
+///     child: const MyApp(),
 ///   );
 /// }
 /// ```
 ///
-/// That is the whole integration. Reports go to Clanger; the app's name,
+/// That is the whole integration: one call, one build flag. `Clanger.run`
+/// installs the hooks, creates the binding in its own zone, wraps your app in
+/// the reporter and calls `runApp`. Reports go to Clanger; the app's name,
 /// version and build number are read from the app bundle at runtime.
 library;
 

@@ -391,24 +391,76 @@ class _ClangerButton extends StatelessWidget {
   }
 }
 
-/// Starts the SDK. Call it in `main`, before `runApp`.
+/// Starts the SDK and runs your app. This is the whole integration.
+///
+/// ```dart
+/// void main() {
+///   Clanger.run(
+///     appKey: const String.fromEnvironment('CLANGER_APP_KEY'),
+///     child: const MyApp(),
+///   );
+/// }
+/// ```
+///
+/// It installs the hooks, creates the binding inside its own zone, wraps [child]
+/// in the reporter, and calls `runApp` — so there is no separate scope widget to
+/// place and no ordering to get wrong.
+///
+/// Reporting is on when [appKey] is non-empty. Build without the define and the
+/// SDK is dormant: no button, no recording, no upload.
 class Clanger {
   Clanger._();
 
   static ClangerRuntime? _runtime;
 
-  /// Installs the hooks and runs [app] in a zone that keeps `print` and every
-  /// uncaught error for the next report.
+  /// Installs the hooks, wraps [child] in the reporter and runs it.
   ///
-  /// [appKey] is the only thing an integrator supplies. The endpoint is
+  /// [appKey] is the only thing an integrator has to supply. The endpoint is
   /// Clanger's own; the app's name, version and build are read from the app's
-  /// bundle at runtime rather than passed in, so they cannot go stale.
+  /// bundle at runtime.
+  ///
+  /// Call this as the first statement of `main` and do not call
+  /// `WidgetsFlutterBinding.ensureInitialized()` yourself: the binding has to be
+  /// created inside the same zone that runs the app, and creating it in the root
+  /// zone first trips Flutter's zone-mismatch assertion.
+  ///
+  /// [showButton] and [shake] turn off the two ways a tester can open the
+  /// reporter; the API in [Clanger.sendWithNote] still works either way.
   static void run({
     required String appKey,
-    @visibleForTesting String endpoint = ClangerConfig.defaultEndpoint,
-    bool enabled = false,
+    required Widget child,
+    bool? enabled,
+    bool showButton = true,
+    bool shake = true,
+    /// Where reports go. Defaults to Clanger's own service; only set it if you
+    /// host Clanger yourself.
+    String endpoint = ClangerConfig.defaultEndpoint,
     String commit = '',
-    VoidCallback? app,
+  }) {
+    final runtime = _install(
+      appKey: appKey,
+      endpoint: endpoint,
+      // A key means you want reports. This is why a release build with no
+      // `--dart-define=CLANGER_APP_KEY` ships nothing at all, with no second
+      // flag to remember.
+      enabled: enabled ?? appKey.trim().isNotEmpty,
+      commit: commit,
+    );
+    _launch(
+      runtime,
+      () => runApp(
+        ClangerScope(showButton: showButton, shake: shake, child: child),
+      ),
+    );
+  }
+
+  /// Creates the runtime and installs the process-wide hooks: the HTTP override,
+  /// `print`, and the error handler.
+  static ClangerRuntime _install({
+    required String appKey,
+    required String endpoint,
+    required bool enabled,
+    required String commit,
   }) {
     final config = ClangerConfig(
       appKey: appKey,
@@ -439,26 +491,30 @@ class Clanger {
         runtime.recordError(details.exception, details.stack);
       };
     }
+    return runtime;
+  }
 
-    if (app == null) return;
-    // The binding has to be created inside the zone that runs the app, not
-    // before it. Calling ensureInitialized in the root zone and then running
-    // app() in a child zone trips Flutter's zone mismatch assertion, which
-    // fires on every dev launch.
+  /// Runs [app] in a zone that keeps `print` and uncaught errors.
+  ///
+  /// The binding has to be created inside this zone, not before it: calling
+  /// `ensureInitialized` in the root zone and then running the app in a child
+  /// zone trips Flutter's zone-mismatch assertion, which fires on every dev
+  /// launch.
+  static void _launch(ClangerRuntime runtime, VoidCallback app) {
     runZonedGuarded(
       () {
         WidgetsFlutterBinding.ensureInitialized();
         // Only now can the bundle be read: PackageInfo needs the binding, and
         // asking before it exists throws "Binding has not yet been initialized"
         // - a failure that would then be memoized and never retried.
-        if (enabled) runtime.resolveAppInfo();
+        if (runtime.enabled) runtime.resolveAppInfo();
         app();
       },
       (error, stack) => runtime.recordError(error, stack),
       zoneSpecification: ZoneSpecification(
         print: (self, parent, zone, line) {
           parent.print(zone, line);
-          if (enabled) runtime.recordConsole(line);
+          if (runtime.enabled) runtime.recordConsole(line);
         },
       ),
     );

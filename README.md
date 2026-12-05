@@ -6,19 +6,23 @@ the screen, the console and the HTTP calls — sealed into one encrypted link.
 ```dart
 void main() {
   Clanger.run(
-    appKey: 'clg_…',            // from the dashboard, shown once
-    enabled: const bool.fromEnvironment('CLANGER_ENABLED'),
-    app: () => runApp(const ClangerScope(child: MyApp())),
+    appKey: const String.fromEnvironment('CLANGER_APP_KEY'),
+    child: const MyApp(),
   );
 }
 ```
 
-That is the entire integration. There is no endpoint to configure and no app
-name or version to keep in sync: reports go to Clanger, and the app's name,
-version and build number are read from the app bundle at runtime.
+That is the entire integration: one call, one build flag. `Clanger.run` installs
+the hooks, creates the binding in its own zone, wraps your app in the reporter
+and calls `runApp` — there is no separate scope widget to place and no ordering
+to get wrong. Reports go to Clanger, and the app's name, version and build
+number are read from the app bundle at runtime.
 
-Build test builds with `--dart-define=CLANGER_ENABLED=true`. There is no button,
-no recording and no upload without it.
+Reporting is on when the key is non-empty, so a release build without
+`--dart-define=CLANGER_APP_KEY` ships no button, no recording and no upload.
+
+Build test builds with `--dart-define=CLANGER_APP_KEY=clg_…`. There is no
+button, no recording and no upload without it.
 
 ## Platforms
 
@@ -29,12 +33,12 @@ rather than silently doing nothing.
 
 ## API
 
-- `Clanger.run(appKey:, enabled:, commit:, app:)` — installs the hooks and runs
-  the app in a zone that keeps `print` and uncaught errors. `endpoint` exists
-  only for self-hosting and defaults to Clanger's own service.
-- `ClangerScope(child:)` — freezes the screen for a report, records taps, shows
-  the **!** button and the reporter over everything. `shake: false` turns the
-  accelerometer trigger off.
+- `Clanger.run(appKey:, child:, enabled:, showButton:, shake:)` — installs the
+  hooks, wraps `child` in the reporter and runs it. `enabled` defaults to "the
+  key is non-empty"; `showButton: false` / `shake: false` remove the two ways a
+  tester opens the reporter. `endpoint` exists only for self-hosting.
+- `Clanger.sendWithNote(note)` — seal and send whatever is recorded right now,
+  without opening the reporter. For your own "send feedback" button.
 - `Clanger.setContext(key, value)` / `Clanger.clearSession()` — per-report
   context, and forget everything on sign-out.
 - `Clanger.enabled`, `Clanger.endpoint`.
