@@ -19,10 +19,3 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-
-The MIT grant above covers this client SDK only — the code that runs inside
-your own application. The Clanger hosted service (the backend that stores
-sealed reports, the web viewer and the dashboard) is a separate commercial
-service, and use of it is governed by the terms published at
-https://clanger.appdex.co/terms. Running this SDK against your own server is
-permitted; the MIT grant is not a licence to the hosted service.

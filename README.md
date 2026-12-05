@@ -26,6 +26,10 @@ number are read from the app bundle at runtime.
 Reporting is on when the key is non-empty, so a release build without
 `--dart-define=CLANGER_APP_KEY` ships no button, no recording and no upload.
 
+The SDK is MIT licensed. The hosted service it talks to — storing sealed
+reports, the web viewer, the dashboard — is a separate commercial product with
+its own terms at https://clanger.appdex.co/terms.
+
 Build test builds with `--dart-define=CLANGER_APP_KEY=clg_…`. There is no
 button, no recording and no upload without it.
 
