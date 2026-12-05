@@ -1,3 +1,16 @@
+## 0.1.1
+
+Packaging only — no change to behaviour.
+
+- `LICENSE` is now plain MIT text. The extra paragraph explaining that the
+  hosted service is separate has moved into the grant itself, because pub.dev's
+  licence detector stopped recognising the file and scored it `license:unknown`
+  (0/10). The meaning is unchanged.
+- Fixed one `unnecessary_brace_in_string_interps` lint. `flutter analyze` with
+  `package:flutter_lints` was clean, but pub.dev analyses with its own stricter
+  ruleset and found it; 40/50 on that check.
+- Added `repository`, pointing at the source.
+
 ## 0.1.0
 
 First release.

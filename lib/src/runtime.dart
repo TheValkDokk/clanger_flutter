@@ -306,7 +306,7 @@ class Uploader {
     ClangerRuntime.internalCall = true;
     final client = HttpClient();
     try {
-      final uri = Uri.parse('${_base}/api/reports');
+      final uri = Uri.parse('$_base/api/reports');
       final request = await client.postUrl(uri);
       request.headers.contentType = ContentType('application', 'octet-stream');
       request.headers.set('x-clanger-key', config.appKey);

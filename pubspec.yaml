@@ -2,8 +2,9 @@ name: clanger
 description: >-
   Bug reports from a tester's phone: annotated screenshot, taps, route, console
   and HTTP calls in one encrypted link.
-version: 0.1.0
+version: 0.1.1
 homepage: https://clanger.appdex.co
+repository: https://github.com/TheValkDokk/clanger
 topics:
   - bug-report
   - qa
