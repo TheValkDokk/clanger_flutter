@@ -9,6 +9,7 @@ import 'package:sensors_plus/sensors_plus.dart';
 
 import 'composer.dart';
 import 'envelope.dart';
+import 'escrow.dart';
 import 'network_hook.dart';
 import 'runtime.dart';
 
@@ -470,7 +471,9 @@ class Clanger {
 
   /// Seals and sends whatever is recorded right now, without the reporter.
   /// Handy from a "send feedback" button of your own.
-  @visibleForTesting
+  ///
+  /// Not `@visibleForTesting`: the doc comment above invites app code to call
+  /// it, and the annotation made every such call a lint warning.
   static Future<String> sendWithNote(
     String note, {
     String kind = 'Note',
@@ -479,7 +482,13 @@ class Clanger {
     if (runtime == null) throw StateError('Clanger.run was not called');
     final manifest = runtime.manifest(kind: kind, note: note, route: null);
     final sealed = await sealReport(manifest: manifest, png: null);
-    final id = await Uploader(runtime.config).upload(sealed);
+    // Without this the server stores no key and the report can only ever be
+    // read from its link, which is the same trap the reporter used to hit.
+    final escrowKey = await Escrow.sealKey(
+      endpoint: runtime.config.endpoint,
+      key: sealed.key,
+    );
+    final id = await Uploader(runtime.config).upload(sealed, escrowKey: escrowKey);
     return buildReportLink(
       origin: runtime.config.endpoint,
       id: id,

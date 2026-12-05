@@ -18,6 +18,10 @@ void main() {
     defaultValue: 'https://clanger.appdex.co',
   );
 
+  // Set AUTO_REPORT=true to send one report on launch, which is how the SDK path
+  // gets exercised without tapping anything (CI, headless simulators).
+  const autoReport = bool.fromEnvironment('AUTO_REPORT');
+
   Clanger.run(
     appKey: key,
     endpoint: endpoint,
@@ -25,7 +29,19 @@ void main() {
     appName: 'Clanger example',
     appVersion: '1.0.0',
     appBuild: '1',
-    app: () => runApp(const ClangerScope(child: ExampleApp())),
+    app: () {
+      if (autoReport) {
+        WidgetsBinding.instance.addPostFrameCallback((_) async {
+          try {
+            final link = await Clanger.sendWithNote('auto report from launch');
+            debugPrint('AUTO_REPORT_LINK $link');
+          } catch (error) {
+            debugPrint('AUTO_REPORT_FAILED $error');
+          }
+        });
+      }
+      runApp(const ClangerScope(child: ExampleApp()));
+    },
   );
 }
 
