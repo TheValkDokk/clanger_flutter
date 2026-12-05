@@ -6,8 +6,8 @@ import 'dart:typed_data';
 import 'package:cryptography/cryptography.dart';
 
 /// Leaves the server a copy of a report key, wrapped to its X25519 public key,
-/// so a paid workspace's inbox can open reports. Free workspaces never get one
-/// stored: the upload drops the header.
+/// so the dashboard inbox can open reports. The upload attaches it as a header;
+/// if the server cannot keep it the report is still readable from its link.
 class Escrow {
   Escrow._();
 

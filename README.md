@@ -60,10 +60,9 @@ server. `SQK1 | version | flags | nonce | ciphertext+tag`, with the first six
 bytes as AAD. The viewer in `../viewer` opens it with WebCrypto.
 
 Before uploading, the SDK asks the server for its escrow public key and wraps a
-copy of the report key with it (X25519 → HKDF-SHA256 → AES-GCM). A Free
-workspace's server drops that header and keeps only bytes it cannot read; a paid
-workspace keeps it so the inbox can open the report. If that call fails, the
-report still goes, sealed to its link.
+copy of the report key with it (X25519 → HKDF-SHA256 → AES-GCM). Every plan
+keeps that copy, so the dashboard inbox can open any report it lists. If that
+call fails, the report still goes, sealed to its link.
 
 ## When the server says no
 

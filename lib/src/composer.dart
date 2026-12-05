@@ -249,8 +249,8 @@ class _ReportComposerState extends State<ReportComposer> {
         route: widget.route,
       );
       final sealed = await sealReport(manifest: manifest, png: png);
-      // On a paid workspace the server keeps a wrapped copy of the key so the
-      // inbox can open the report. On free it drops the header.
+      // The server keeps a wrapped copy of the key so the dashboard inbox can
+      // open the report. It drops the header only if it cannot keep it.
       final escrowKey = await Escrow.sealKey(
         endpoint: widget.runtime.config.endpoint,
         key: sealed.key,
