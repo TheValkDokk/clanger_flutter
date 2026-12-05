@@ -288,10 +288,28 @@ class _ReportComposerState extends State<ReportComposer> {
     );
   }
 
+  /// Slides a row out of the way while the keyboard is up without removing it
+  /// from the tree. Deleting children from the Column shifts every sibling
+  /// below them, and Flutter matches children by position: the note field would
+  /// land on a different index, be torn down and rebuilt with no focus, drop
+  /// the keyboard, and come back when the inset returned. That loop is why the
+  /// keyboard flashed and vanished.
+  Widget _collapsible(bool collapsed, Widget child) {
+    return ClipRect(
+      child: AnimatedAlign(
+        alignment: Alignment.topCenter,
+        heightFactor: collapsed ? 0 : 1,
+        duration: const Duration(milliseconds: 140),
+        curve: Curves.easeOut,
+        child: child,
+      ),
+    );
+  }
+
   Widget _buildCompose() {
     // With the keyboard up the picture would be a sliver: the tools and the
-    // kinds step aside until it closes.
-    final keyboard = MediaQuery.viewInsetsOf(context).bottom > 0;
+    // kinds slide away until it closes.
+    final keyboard = View.of(context).viewInsets.bottom > 0;
     final events = widget.runtime.log.events;
     final taps = events.where((e) => e.type == 'tap').length;
     final calls = events.where((e) => e.type == 'http').length;
@@ -356,7 +374,8 @@ class _ReportComposerState extends State<ReportComposer> {
             ),
           ),
         ),
-        if (!keyboard)
+        _collapsible(
+          keyboard,
           Padding(
             padding: const EdgeInsets.fromLTRB(12, 10, 12, 4),
             child: Row(
@@ -396,7 +415,9 @@ class _ReportComposerState extends State<ReportComposer> {
               ],
             ),
           ),
-        if (!keyboard)
+        ),
+        _collapsible(
+          keyboard,
           SizedBox(
             height: 40,
             child: ListView(
@@ -436,6 +457,7 @@ class _ReportComposerState extends State<ReportComposer> {
               ],
             ),
           ),
+        ),
         Padding(
           padding: const EdgeInsets.fromLTRB(12, 10, 12, 0),
           child: Container(
