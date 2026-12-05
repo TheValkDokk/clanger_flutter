@@ -1,13 +1,16 @@
-Copyright (c) 2026 Clanger. All rights reserved.
+MIT License
 
-This package and its source code are proprietary and confidential.
+Copyright (c) 2026 Clanger
 
-No permission is granted to use, copy, modify, merge, publish, distribute,
-sublicense, or sell copies of this software, in whole or in part, except under
-a separate written agreement with the copyright holder.
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
 
-Use of the service this package talks to is governed by the terms published at
-https://clanger.appdex.co/terms.
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
 IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
@@ -16,3 +19,12 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+---
+
+This licence covers the client SDK in this package only — the code that runs
+inside your own application. The Clanger hosted service (the backend that
+stores sealed reports, the web viewer and the dashboard) is a separate
+commercial service, and use of it is governed by the terms published at
+https://clanger.appdex.co/terms. Running this SDK against your own server is
+permitted; the MIT grant is not a licence to the hosted service.
