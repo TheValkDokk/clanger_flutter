@@ -1,22 +1,18 @@
 // The smallest thing that reports. Run it with:
 //
 //   cd example
-//   flutter run \
-//     --dart-define=CLANGER_APP_KEY=clg_yourkey \
-//     --dart-define=CLANGER_ENDPOINT=https://clanger.appdex.co
+//   flutter run --dart-define=CLANGER_APP_KEY=clg_yourkey
 //
-// Then shake the device, or tap the ! button, to send a report.
+// Then shake the device, or tap the ! button, to send a report. Nothing else
+// needs configuring: the endpoint is Clanger's and the app's name, version and
+// build number are read from this app's own bundle at runtime.
 import 'package:clanger/clanger.dart';
 import 'package:flutter/material.dart';
 
 void main() {
   // No key means no reporting: the SDK stays dormant rather than uploading to
   // nowhere. `enabled` defaults to false, so this app is inert until asked.
-  const key = String.fromEnvironment('CLANGER_APP_KEY');
-  const endpoint = String.fromEnvironment(
-    'CLANGER_ENDPOINT',
-    defaultValue: 'https://clanger.appdex.co',
-  );
+  const key = "clg_demo_key_removed";
 
   // Set AUTO_REPORT=true to send one report on launch, which is how the SDK path
   // gets exercised without tapping anything (CI, headless simulators).
@@ -24,11 +20,7 @@ void main() {
 
   Clanger.run(
     appKey: key,
-    endpoint: endpoint,
     enabled: key.isNotEmpty,
-    appName: 'Clanger example',
-    appVersion: '1.0.0',
-    appBuild: '1',
     app: () {
       if (autoReport) {
         WidgetsBinding.instance.addPostFrameCallback((_) async {
@@ -50,10 +42,7 @@ class ExampleApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Clanger example',
-      home: const HomePage(),
-    );
+    return MaterialApp(title: 'Clanger example', home: const HomePage());
   }
 }
 

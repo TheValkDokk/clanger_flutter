@@ -2,21 +2,32 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/widgets.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 
 import 'envelope.dart';
 import 'events.dart';
 
 /// Everything the SDK needs to know to run.
+///
+/// Only [appKey] is required. The endpoint is Clanger's own and is baked in;
+/// the app's name, version and build number come from the host app's bundle
+/// via `package_info_plus`, so an integrator cannot get them wrong, and cannot
+/// ship a report that says "app" because they forgot to fill three strings in.
 class ClangerConfig {
   const ClangerConfig({
     required this.appKey,
-    required this.endpoint,
+    this.endpoint = defaultEndpoint,
     this.enabled = false,
-    this.appName = 'app',
+    this.appName = '',
     this.appVersion = '',
     this.appBuild = '',
     this.commit = '',
   });
+
+  /// Where reports go. Fixed: this is the SDK's own service, not something a
+  /// consumer points somewhere else. Overridable for tests and for the
+  /// self-hosted case, but not part of the documented surface.
+  static const defaultEndpoint = 'https://clanger.appdex.co';
 
   /// `clg_...`, checked by the server.
   final String appKey;
@@ -26,20 +37,85 @@ class ClangerConfig {
 
   /// False in production builds: no button, nothing recorded, nothing sent.
   final bool enabled;
+
+  /// Read from the app bundle at runtime by [ClangerRuntime.resolveAppInfo].
+  /// Empty until that runs, so a report made before it finishes still uploads —
+  /// just without the version.
   final String appName;
   final String appVersion;
   final String appBuild;
   final String commit;
+
+  /// A copy with the app identity filled in from the bundle. Everything else,
+  /// including [appKey], is carried over untouched.
+  ClangerConfig withAppInfo({
+    required String name,
+    required String version,
+    required String build,
+  }) {
+    return ClangerConfig(
+      appKey: appKey,
+      endpoint: endpoint,
+      enabled: enabled,
+      appName: name,
+      appVersion: version,
+      appBuild: build,
+      commit: commit,
+    );
+  }
 }
 
 /// The live session: the event ring, the report data and the uploader.
 class ClangerRuntime {
-  ClangerRuntime(this.config);
+  ClangerRuntime(this._config);
 
   static ClangerRuntime? current;
 
-  final ClangerConfig config;
+  ClangerConfig _config;
+
+  /// The config, updated in place once the bundle's identity has been read.
+  ClangerConfig get config => _config;
+
   final EventLog log = EventLog();
+
+  /// Reads the host app's name, version and build from its own bundle so the
+  /// integrator never supplies them.
+  ///
+  /// Runs after start and is allowed to fail: on a host where the plugin is
+  /// unavailable this leaves the fields empty and reports still upload. A
+  /// report that says "app" is a cosmetic loss; a report that never leaves the
+  /// phone is a broken SDK.
+  ///
+  /// Callers that are about to build a manifest should await [appInfoReady]
+  /// first. Resolution starts at launch but is asynchronous, so a report sent in
+  /// the first frames would otherwise go out with an empty version and be
+  /// indistinguishable from an app that supplied none.
+  Future<void> resolveAppInfo() {
+    return _appInfo ??= _readBundle();
+  }
+
+  Future<void>? _appInfo;
+
+  /// Completes when the bundle read has finished, whether it succeeded or not.
+  Future<void> get appInfoReady => resolveAppInfo();
+
+  Future<void> _readBundle() async {
+    try {
+      final info = await PackageInfo.fromPlatform();
+      final name = info.appName.trim().isEmpty
+          ? info.packageName.trim()
+          : info.appName.trim();
+      _config = _config.withAppInfo(
+        name: name,
+        version: info.version,
+        build: info.buildNumber,
+      );
+    } catch (_) {
+      // Nothing to report here: the reporter is the thing that reports. An
+      // empty identity costs a line on the viewer; throwing would cost the
+      // report, and the SDK's job is to get reports off the phone.
+    }
+  }
 
   /// App-provided context shown in the report (env, account, flags).
   final Map<String, String> context = <String, String>{};

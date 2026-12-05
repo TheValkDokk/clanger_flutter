@@ -246,6 +246,10 @@ class _ReportComposerState extends State<ReportComposer> {
     });
     try {
       final png = await _render();
+      // The app's identity is read from the bundle asynchronously at launch.
+      // Await it here so the first report of a session carries it too, instead
+      // of going out empty and looking like an app that configured nothing.
+      await widget.runtime.appInfoReady;
       final manifest = widget.runtime.manifest(
         kind: _kinds[_kind],
         note: _note.text,

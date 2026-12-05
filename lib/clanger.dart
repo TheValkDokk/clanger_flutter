@@ -6,14 +6,14 @@
 /// void main() {
 ///   Clanger.run(
 ///     appKey: 'clg_demo',
-///     endpoint: 'http://localhost:8787',
 ///     enabled: const bool.fromEnvironment('CLANGER_ENABLED'),
-///     appName: 'Ayni',
-///     appVersion: '2.4.1',
 ///     app: () => runApp(const ClangerScope(child: MyApp())),
 ///   );
 /// }
 /// ```
+///
+/// That is the whole integration. Reports go to Clanger; the app's name,
+/// version and build number are read from the app bundle at runtime.
 library;
 
 export 'src/composer.dart' show ReportComposer, ScreenCapture, captureBoundary;

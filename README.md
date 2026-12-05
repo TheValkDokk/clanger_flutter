@@ -7,14 +7,15 @@ the screen, the console and the HTTP calls — sealed into one encrypted link.
 void main() {
   Clanger.run(
     appKey: 'clg_…',            // from the dashboard, shown once
-    endpoint: 'https://your-host',
     enabled: const bool.fromEnvironment('CLANGER_ENABLED'),
-    appName: 'My App',
-    appVersion: '2.4.1',
     app: () => runApp(const ClangerScope(child: MyApp())),
   );
 }
 ```
+
+That is the entire integration. There is no endpoint to configure and no app
+name or version to keep in sync: reports go to Clanger, and the app's name,
+version and build number are read from the app bundle at runtime.
 
 Build test builds with `--dart-define=CLANGER_ENABLED=true`. There is no button,
 no recording and no upload without it.
@@ -28,9 +29,9 @@ rather than silently doing nothing.
 
 ## API
 
-- `Clanger.run(appKey:, endpoint:, enabled:, appName:, appVersion:, appBuild:,
-  commit:, app:)` — installs the hooks and runs the app in a zone that keeps
-  `print` and uncaught errors.
+- `Clanger.run(appKey:, enabled:, commit:, app:)` — installs the hooks and runs
+  the app in a zone that keeps `print` and uncaught errors. `endpoint` exists
+  only for self-hosting and defaults to Clanger's own service.
 - `ClangerScope(child:)` — freezes the screen for a report, records taps, shows
   the **!** button and the reporter over everything. `shake: false` turns the
   accelerometer trigger off.

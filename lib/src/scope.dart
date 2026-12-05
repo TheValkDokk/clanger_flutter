@@ -399,13 +399,14 @@ class Clanger {
 
   /// Installs the hooks and runs [app] in a zone that keeps `print` and every
   /// uncaught error for the next report.
+  ///
+  /// [appKey] is the only thing an integrator supplies. The endpoint is
+  /// Clanger's own; the app's name, version and build are read from the app's
+  /// bundle at runtime rather than passed in, so they cannot go stale.
   static void run({
     required String appKey,
-    required String endpoint,
+    @visibleForTesting String endpoint = ClangerConfig.defaultEndpoint,
     bool enabled = false,
-    String appName = 'app',
-    String appVersion = '',
-    String appBuild = '',
     String commit = '',
     VoidCallback? app,
   }) {
@@ -413,9 +414,6 @@ class Clanger {
       appKey: appKey,
       endpoint: endpoint,
       enabled: enabled,
-      appName: appName,
-      appVersion: appVersion,
-      appBuild: appBuild,
       commit: commit,
     );
     final runtime = ClangerRuntime(config);
@@ -450,6 +448,10 @@ class Clanger {
     runZonedGuarded(
       () {
         WidgetsFlutterBinding.ensureInitialized();
+        // Only now can the bundle be read: PackageInfo needs the binding, and
+        // asking before it exists throws "Binding has not yet been initialized"
+        // - a failure that would then be memoized and never retried.
+        if (enabled) runtime.resolveAppInfo();
         app();
       },
       (error, stack) => runtime.recordError(error, stack),
@@ -486,6 +488,7 @@ class Clanger {
   }) async {
     final runtime = _runtime;
     if (runtime == null) throw StateError('Clanger.run was not called');
+    await runtime.appInfoReady;
     final manifest = runtime.manifest(kind: kind, note: note, route: null);
     final sealed = await sealReport(manifest: manifest, png: null);
     // Without this the server stores no key and the report can only ever be

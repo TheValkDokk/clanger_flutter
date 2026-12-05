@@ -2,6 +2,10 @@
 
 First release.
 
+- `Clanger.run(appKey:)` is the whole integration. The endpoint is Clanger's
+  own and baked in; the app's name, version and build number are read from the
+  host app's bundle at runtime, so a report cannot say "app" because the
+  integrator left three strings empty.
 - `Clanger.run` installs the error, `print`, navigation and HTTP hooks and runs
   the app inside a zone that keeps them.
 - `ClangerScope` freezes the screen for a report, records the last 300 events,
