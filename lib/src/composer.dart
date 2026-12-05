@@ -125,6 +125,9 @@ class _ReportComposerState extends State<ReportComposer> {
   int _kind = 0;
   bool _sending = false;
   bool _copied = false;
+  /// True when the server kept a wrapped copy of the key, so the dashboard can
+  /// open this report as well as the link.
+  bool _escrowed = false;
   String? _error;
   String? _link;
   int? _envelopeBytes;
@@ -267,6 +270,11 @@ class _ReportComposerState extends State<ReportComposer> {
       setState(() {
         _link = link;
         _envelopeBytes = sealed.envelope.length;
+        // Whether the server kept a copy decides what the done screen may
+        // claim. With a key it can open this report from the dashboard; without
+        // one the link really is the only way in, and saying otherwise would
+        // send the tester looking for a report that is not there.
+        _escrowed = escrowKey != null;
         _sending = false;
         _strokes.clear();
         _hides.clear();
@@ -543,7 +551,12 @@ class _ReportComposerState extends State<ReportComposer> {
           ),
           const SizedBox(height: 6),
           Text(
-            'Only this link can open it$kb.',
+            // Both sentences have to be true. When the server kept a copy the
+            // dashboard opens it too, so the old "only this link" line was
+            // wrong; when it has no copy that line is the honest one.
+            _escrowed
+                ? 'Open it from your dashboard, or share this link$kb.'
+                : 'Only this link can open it$kb.',
             style: const TextStyle(color: kMuted, fontSize: 13),
           ),
           const SizedBox(height: 20),

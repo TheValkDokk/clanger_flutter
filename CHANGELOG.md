@@ -7,9 +7,10 @@ First release.
 - `ClangerScope` freezes the screen for a report, records the last 300 events,
   shows the **!** button and the reporter over the app, and opens on a shake.
 - The envelope is `SQK1`: AES-256-GCM sealed on the device. The key is in the
-  link fragment, so the server stores bytes it cannot read.
-- Escrow: on a paid workspace the key is also wrapped to the server's X25519
-  public key so the inbox can open the report. Free workspaces never send one.
+  link fragment, so the server holds no plaintext copy of the payload.
+- Escrow: the key is also wrapped to the server's X25519 public key so the
+  dashboard inbox can open the report, on every plan. A Free workspace can read
+  everything it creates; the paid difference is apps and volume.
 - Every hook is off unless `enabled` is true; a release build without
   `--dart-define=CLANGER_ENABLED=true` records nothing.
 
