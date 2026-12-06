@@ -5,7 +5,7 @@ the screen, the console and the HTTP calls — sealed into one encrypted link.
 
 ```yaml
 dependencies:
-  clanger: ^0.1.0
+  clanger: ^0.1.3
 ```
 
 ```dart
