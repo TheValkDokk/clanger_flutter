@@ -1,3 +1,13 @@
+## 0.1.3
+
+Packaging only — no API change.
+
+- `tool/make_report.dart` takes `--png <file>`, so a report can be sealed with a
+  screenshot from the command line. It used to pass `png: null` unconditionally.
+- `0.1.2` was prepared but never reached pub.dev; its fixes ship here. Plain MIT
+  `LICENSE` with no carve-out, and `repository` pointing at this repository
+  rather than the private monorepo.
+
 ## 0.1.2
 
 Packaging only — no change to behaviour, no API change.

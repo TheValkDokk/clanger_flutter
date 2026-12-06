@@ -2,7 +2,7 @@ name: clanger
 description: >-
   Bug reports from a tester's phone: annotated screenshot, taps, route, console
   and HTTP calls in one encrypted link.
-version: 0.1.2
+version: 0.1.3
 homepage: https://clanger.appdex.co
 repository: https://github.com/TheValkDokk/clanger_flutter
 topics:
