@@ -1,7 +1,8 @@
 // Sends a report from the command line, the way the SDK does, so the backend
 // can be exercised without a phone:
 //
-//   dart run tool/make_report.dart --key clg_… --note "The confirm button 422s"
+//   dart run tool/make_report.dart --key clg_… --note "The confirm button 422s" \
+//     [--png screenshot.png] [--endpoint https://clanger.appdex.co]
 //
 // Prints the report link, and whether the server kept an escrow copy.
 
@@ -31,11 +32,15 @@ Future<void> main(List<String> args) async {
     return;
   }
   final note = options['note'] ?? 'Confirm does nothing on the review screen';
+  // The landing page shows a real sealed report, so this tool has to be able to
+  // carry a real screenshot rather than only the event log.
+  final shotPath = options['png'];
+  final shot = shotPath == null ? null : await File(shotPath).readAsBytes();
   final manifest = <String, Object?>{
     'schema': 1,
     'createdAt': DateTime.now().toUtc().toIso8601String(),
     'app': {
-      'name': options['app'] ?? 'Ayni',
+      'name': options['app'] ?? 'Vela',
       'version': '2.4.1',
       'build': '312',
       'commit': 'b8c83dd',
@@ -65,7 +70,7 @@ Future<void> main(List<String> args) async {
       {'t': 1500, 'type': 'console', 'text': '[api] POST /v1/transfers -> 422'},
     ],
   };
-  final sealed = await sealReport(manifest: manifest, png: null);
+  final sealed = await sealReport(manifest: manifest, png: shot);
   final escrow = await Escrow.sealKey(endpoint: endpoint, key: sealed.key);
 
   final client = HttpClient();
