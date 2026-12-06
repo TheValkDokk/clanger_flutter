@@ -1,3 +1,15 @@
+## 0.1.2
+
+Packaging only — no change to behaviour, no API change.
+
+- `LICENSE` is plain MIT text now, with no extra paragraph. The carve-out was
+  still inside the 0.1.1 tarball, so pub.dev's licence detector kept reporting
+  "No license was recognized" and scoring 0/10. The note that the hosted service
+  is a separate product lives in the README, where it does not break detection.
+- `repository` now points at this repository. It pointed at the private
+  monorepo, so pub.dev's reachability check failed with "Repository URL doesn't
+  exist" and cost the other 10 points.
+
 ## 0.1.1
 
 Packaging only — no change to behaviour.
