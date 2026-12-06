@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/cupertino.dart' show DefaultCupertinoLocalizations;
+import 'package:flutter/foundation.dart' show kIsWeb, defaultTargetPlatform, TargetPlatform;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -51,25 +52,38 @@ class _ClangerScopeState extends State<ClangerScope> {
     final runtime = _runtime;
     if (runtime == null || !runtime.enabled) return;
     if (widget.shake) {
-      try {
-        _shake =
-            accelerometerEventStream(
-              samplingPeriod: SensorInterval.gameInterval,
-            ).listen((event) {
-              final force = math.sqrt(
-                event.x * event.x + event.y * event.y + event.z * event.z,
-              );
-              if (force < 18) return;
-              final now = DateTime.now();
-              if (now.difference(_lastShake) <
-                  const Duration(milliseconds: 800)) {
-                return;
-              }
-              _lastShake = now;
-              _openReport();
-            }, onError: (Object _) {});
-      } catch (_) {
-        // No accelerometer (desktop, simulator): the button still works.
+      // Only the phones actually have an accelerometer, and asking for one
+      // anywhere else is not harmless: sensors_plus resolves its event channel
+      // lazily, so on a desktop or simulator the MissingPluginException is
+      // raised synchronously out of accelerometerEventStream and escapes this
+      // scope's error handling as an uncaught platform error — every macOS and
+      // Windows build logged a red exception on launch. Gate on the platform
+      // first, then keep onError as a belt-and-braces guard for a phone whose
+      // sensor is present but misbehaving.
+      final hasAccelerometer = !kIsWeb &&
+          (defaultTargetPlatform == TargetPlatform.android ||
+              defaultTargetPlatform == TargetPlatform.iOS);
+      if (hasAccelerometer) {
+        try {
+          _shake =
+              accelerometerEventStream(
+                samplingPeriod: SensorInterval.gameInterval,
+              ).listen((event) {
+                final force = math.sqrt(
+                  event.x * event.x + event.y * event.y + event.z * event.z,
+                );
+                if (force < 18) return;
+                final now = DateTime.now();
+                if (now.difference(_lastShake) <
+                    const Duration(milliseconds: 800)) {
+                  return;
+                }
+                _lastShake = now;
+                _openReport();
+              }, onError: (Object _) {});
+        } catch (_) {
+          // A phone without a usable accelerometer: the button still works.
+        }
       }
     }
   }

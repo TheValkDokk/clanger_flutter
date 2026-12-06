@@ -1,3 +1,25 @@
+## 0.1.4
+
+Fixes found by installing the published package into a clean project and
+filing a report on a desktop build.
+
+- **No more spurious `MissingPluginException` on desktop.** The shake listener
+  asked `sensors_plus` for an accelerometer on every platform. On a non-phone
+  the event channel is missing, and because `accelerometerEventStream` resolves
+  it synchronously the failure escaped the `try`/`onError` as an uncaught
+  platform error — every macOS and Windows build logged a red exception the
+  moment the app launched. The subscription is now gated on Android/iOS.
+- **README platform list corrected.** It claimed macOS, Linux and Windows
+  support; pub.dev's analysis says only Android and iOS actually resolve, and
+  the rest is untested. The list now says so.
+- **README documents the macOS sandbox trap.** The `flutter create` template
+  grants `network.server` but not `network.client`, so a desktop build's uploads
+  fail as `SocketException: Operation not permitted` while the reporter still
+  looks healthy.
+
+Verified: `flutter create` → `pub add clanger 0.1.3` → README snippet compiles
+clean, and the report filed from that build opens and decrypts in the browser.
+
 ## 0.1.3
 
 Packaging only — no API change.

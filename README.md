@@ -35,10 +35,13 @@ button, no recording and no upload without it.
 
 ## Platforms
 
-Android, iOS, macOS, Linux and Windows. **Not Flutter Web** — the recorder and
+Android and iOS. **Not Flutter Web** — the recorder and
 the upload go through `dart:io`'s `HttpClient` and `HttpOverrides`, which Flutter
 web does not ship. Importing this package into a web build fails to compile
 rather than silently doing nothing.
+
+macOS, Windows and Linux resolve and compile, and the reporter opens, but the
+package is tested on phones — see *Testing it on a desktop build* below.
 
 ## API
 
@@ -77,6 +80,22 @@ Before uploading, the SDK asks the server for its escrow public key and wraps a
 copy of the report key with it (X25519 → HKDF-SHA256 → AES-GCM). Every plan
 keeps that copy, so the dashboard inbox can open any report it lists. If that
 call fails, the report still goes, sealed to its link.
+
+## Testing it on a desktop build
+
+A Flutter macOS app is sandboxed, and the template that `flutter create` generates
+grants `com.apple.security.network.server` but **not**
+`com.apple.security.network.client`. Without the client entitlement every upload
+dies as `SocketException: Operation not permitted (errno = 1)` — the reporter
+still opens and still shows the button, so it reads like the service is down.
+
+Add both, in `macos/Runner/DebugProfile.entitlements` and
+`macos/Runner/Release.entitlements`:
+
+```xml
+<key>com.apple.security.network.client</key>
+<true/>
+```
 
 ## When the server says no
 
